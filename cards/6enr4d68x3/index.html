@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Day III Card Studio">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="A card for you">
+<title>A card for you</title>
+<style>
+html,body{background:#19122B}
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#wrap{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#ui{position:absolute;inset:0;pointer-events:none}
+#replay{position:absolute;right:14px;bottom:14px;pointer-events:auto;font:700 13px system-ui,sans-serif;padding:9px 16px;border-radius:999px;border:none;background:rgba(25,18,43,.82);color:#fff;cursor:pointer;opacity:0;transition:opacity .25s}
+#wrap:hover #replay,#wrap.done #replay,#wrap.paused #replay{opacity:1}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,8,22,.5);pointer-events:auto;cursor:pointer}
+#start.gone{display:none}
+#start span{display:flex;align-items:center;gap:10px;background:#FFCB63;color:#19122B;font:800 16px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:15px 28px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 34px rgba(255,203,99,.45)}
+#start svg{width:16px;height:16px;fill:currentColor}
+#lock{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#19122B;color:#E8E8E8;padding:24px;z-index:9}
+#lock.show{display:flex}
+#lock form{max-width:420px;width:100%;text-align:center}
+#lock h1{font:900 22px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;margin:0 0 10px}
+#lock p{color:#B4AAC6;font-size:14px;line-height:1.5;margin:0 0 18px}
+#lock input{width:100%;box-sizing:border-box;font:14px system-ui,sans-serif;padding:11px 12px;border-radius:6px;border:1px solid #4b3d6b;background:#120C20;color:#E8E8E8;outline:none}
+#lock input:focus{border-color:#9D80F7}
+#lock button{margin-top:12px;font:800 14px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:11px 24px;border-radius:999px;border:none;background:#FFCB63;color:#19122B;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="ui"><div id="start" class="gone"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z"/></svg>Open card</span></div><button id="replay" type="button">Replay</button></div></div>
+<div id="lock"><form id="lockForm"><h1>A card for you</h1><p id="lockMsg"></p><input id="lockKey" placeholder="Paste the card link" autocomplete="off"><button type="submit">Open</button></form></div>
+<script type="application/json" id="card-enc">{"v":1,"alg":"A128GCM","z":1,"iv":"ZImJgyU75wXWPeUY","ct":"IVC1p8lTI0o-ZDThVkJ588D5BqXpl_Fu3vFKMAcy682jc8cWchi6u3_Q7oW47UezSpABw4KBHLM1NRNB62iobpyH2uRCXk8ehax-JaAuRk5AjOtbyQ9EAwscRDQJcAKEU1hCbE9rUy02mpG9jCxp69sE2ApY1IeaEyBo-8i33TmxgD4awFBbjVc6NGBLmvy8L1pS039pekheOI2elLgTu_n3sQzkFNihlffuA71eSF2qw_HYWO3SpNGOphBrF-n2Uc-GrRlWy-fIrGE539Kr5ycve4gCNgYnVpipZLqO44tfYgPwTOu7Ma4h1XR7yYm_7j-DH8aRGwai6EZHs8ogopNwwrDaSBwSuJzGI9XB-aSGkyx66xwF2F9f5ONCeYDxiwbKtksGdhoOpMK54UziPNPeKgLqFCa9gnK3Yd6A6ypqUIZOzsw_QQSVxf_yFg8q_7NWkAWDahjaWN6qlK8W2DfIPVP1Q3ZO_uv__t7roKAIq31MGD_1akwN2ZdORxXPpgwuZ6Fz8UUEiQ3YBnQr_TBgA-vqOc3UTBFixdQyxJg_k663GO2smvLc2ZgVAf4AkGFhOD6CnNWfGCVyKi1dEBVFy3B530lC5NYP_6XMsMXUuAwQUD7ZE-vNhuI_7XoiKtTC4tDOBT4gKnt6nZJUGpRXu8OrNQPk_Zi0I0fCL8RXDUS66dW5S_3JS7_hnRaR8b3x_IL2AdNYjGm4v9Mfxdoj3CGT_xTZFMOb6Z3spHSvX1PN2uAfvnCoXpuS2t0XlG0oh_ijOf7p1zUHBxvs1SpcrGR7BZBlqOWSe2zjbnc3lzvTMwDehiV1LEIfd1P962mRx-fkrH6zvvaZaQmXafFdLJI4WHMpRTsSia0TuPxjYLMjqZ9uH-IHamO2x8H1iQUzxpj6AiET42neQNcQI1Mcd0gcdYuI2a4d-tC8wX6ilCoTiUjoxGXLXVWnPI5yFyzIrwraKFpS2wYGjnAPlObE2l6WayyNYHMy-_qggWqSYAv2hvRsqT0-MxBJrotHAAOGNF6D8EdnLiN6PKgjBUtqrVW_kI8nk7ybg5JkaS8zJerG_t-trNqd_FvzpdLJ7dmfqS1J9nFRkp0q23TQA-K7BYbpSP8eZN0DzZ9rMnz9LMTTTMn1dfAve8p0uERhtLfzkykTqNyYazb2rQaoffbrKeO_mI6PjtRzBE08302w-z4fouywBM6DQleGr5zJQ8_NvRdkjLQXYfBcSU4xGlLQTsUVuW7OuvIeDYr43Ezt9ZP5CfWSYgEihzUMo-JKbJlSwavt0N1JpSWsNImfLqhyYkPb8yFFzJUWgX0s2B309muah96SGg-Kr0rbJIOxK368CjCNgbBSOhgDQ7_9P8h7dTsUMceu5kJZsGWUrwqlIWVMtPmEOv9JAZ9ZRc2TEKybTqPV29fBVQxkzLog5rCDwZ6dkd1CpQtxM8TvHnVAHwEUHZ_q0T8vEzH3di-gwxFAiRW36_J0LvK6C5JZ4gGdSB3tBrIi9-Uo_4CYSLkYgFnPeB-GdVEZXrvx1x--sGG2wesLks0zs3CcCyGZTmx5BHT4l1VcCu0rvNWw3kQFpWzicCe04Ot31zj8WsH9Cd-Z6WuISF5gyzcZb-nZoNOSjlRyZtv-X8Q8ZjpeDCx3Xb5Shp4__cV5xcdEFuANDLgVu-uqE_UItUXBVkKwp4s8DP9rR6EZHLCp6TuJWPbJRRr4MDkUhWcxxa3SK9OjStbqliVM8GmxMCRQcocwuf7oJW8FMbjyXSmYLmkz0l-bV_kivIdRQqDel5cLcz2ZnRdfQYgNrOOx_O7y2_TsQJCNW-3Xh7BUyoUh14RBWSQVX_8YGhufedFZO8A6hR2YZ-UStTvlgkOaNxkAoYuyuKtn1Tv84oX1zAzevOp-Tw9b6cb3wlG5nrecWA2a7Hg67luly6C4ykLJq1RmmT6X6ps-I2-HYEZzh1v1R-PyT47Y3fTqteRzWxcgsomcfv90WoIeSYXhCIAGsBIsLlbab4koitEnpX3Sf9uir7svOMdvIcyDlLdeVN8E8D4RyvtSuJYglf9Q1QlLoAytvZOGmrbJqPwBwec_8Gs19X26Kqi_zgaOgO5mHIyFAfO6TZTBuwUuRR5WQ97G4hR1-w7jzKyqEl_7foCL7iUuNIJ3x32zHtVvpuMH41PRQR9DUTdzombpEI01Sbf5npqTEHoX2FiHHU4m8rS1eyAuXUN9NSu1c_iKJnHSmEOrOdf8N449QoOrl62LJEnhTNDV_d9QzMGmU7MZs3W2Ejb7rla5lIvmCmGigit3WA3jG2Rg-7pnpfywBRn8kQ4JpRHQH7H21ykkvic70wnF0uQj-1MRboze8YxeeKkqqsCRf5z40JX13tMrBur6ENVIt-H67CKp36-Y0mpcOLmRv6j5gAFnpKHW72UFCQ68l_iGvn4ydaXIuzpbzbCuZNNFmgXaWDPsFdnBRENMOn4_CW-EW_NOl9fJv2UtHJZUz0rVXrUdhqt6_cPNeUWpW-TkQXbsZG2jHK1047MWfhcfohBrL00TDaB0SXYtUmUQ5VggT3EQKb2_Ukqt-kE56_RcFAev0-cdgUNoYETTFuAgF2OG5WiPa6RsJHBJN7sOg7dZky-jK6iuuKKKiR1kUp3mDkHDpSiFJgI2UDCKur4DZyOnHqEW757142qY8o45oShHdCaLwYulwc3-1rlJr8jjH0kOqZWYPu065L1YT-35mjMQCNbNR8GeVQQXR6AS4lAlwqfCVG3KxQ4c2jYEgZh-_x32XU1lf0rn_NaaN5cklrG8sTVelZgrdplnZgFS8JG0FEoRdcKJ_-SUND7AvrRQTnELqoX7ssLxfgke23BHp8nNahUrNZioENq_vUOB8utlzGOfcCFEoU1Y8TzMxeHadryuy4GWDKGPKdOtSNNlS4kPqHtYTyAz8Hm-h_XuiSC76A2e0p8nk3hPxB9-RRNxdFelVIRSYNobol6oMG4jKP7Hez8fxtyixKcoiJsskPj3jxqftcdZrm7X6spqAnCbKlu3wkbupytDWwChXsSxQpxO7KO4bQ5xTDc6uuYJQvZWEBDeB-74Yhhz5KoMyI-e6R8DkRTlQW9xz-Wk_5fURV9eDvEVSkw-mm0-P1imSX_D2PZiA4ZFo8dZINbIp6p_INf0-7Bg1AmTJ5Fok07CESGhTC5HlG9Yrr3m9HVkEaz0kghwybtxe95M_xj4ks0exO0yCOou1nK127q1nruNXijHyzcbbIFriV7JHXWY6yueBRqi5M0mewk1-7_1JgAoVgbZyUh3wrC76dIDbc3aq5TFsUgg6FTjgzFVzqHFA7KjrIfMaI-yZFK7idns6oGr6etExQ5oreItUB6jvGoL0AIQ5S5VlYEuItz9Asn2660Dea8Jq5RvHILx5OsqZn2l21WLoRSTmUdoT6WXEO-MXfowg6lLtcXPVHp9PWPv6wq69EANgPdo6cAA09UQJfuL2AoW3W5pWpNTDeloIUV6c-9ltFkGnR0X0493-fYeK4cq-zhXMxCoKAq0tu1GvRxgF_HO21ZvxGC_UNdadbMbsgj65iE1jfDL7pqv6iwCrPTOvZk2phLNQ89CiNbFx8EHS6D9lv6mRdxRUdfODOXGilJWe2lImF_EMd95tNYUV818_7FMPfH6WRX5ZJ3yRX2Mw9ZJcGvRtWcoCJNtsLAJB7cSdtv12uPE3KLi6LDUxzfh1aynT3E4GRnQWHaoNkW97P_1w6P6TeemFjUx38sC5d7iKCEi2liM4ibNdWpNHUi03v7ZXwOl-mDSzGMEGLrqVjmCs9oyOkzN7jDtEk9_HG4Lf3gvqs-5Kci1I1Uhg37AQbP_8HsM7eXIWNjmYi3TumKfB2PG6mF21mLN1U3vzR8IPJbpPsVFBp3RgWygpQXZ4AsdlJhoptEi_y6zNbiEHyRjX_RWSfLQcAZFND0ijv2aVS2gYkYT_YPdsew3Mj1IHEVvmAE5S_8OLpmCk3KF8qkggFEzXeI6-2XOFzUbJ3C1D3J3tG81yuVYQQ_R2eTmX7DnVgNSBTcpy-YFQDvIsYfW4KySM-wqtif2ud7D17ib93pUxJJn4BJfHcvmgSAWE5QwoJe5XoC7p0DGfjtySTiLicUyuJbuYFHXD0ZcC1spUp0iUdEmgPt2xhyEjNfBSfWweAn8lwIK4IyUhyqel60P5127Y95YIC9mP0VTOfxz8kNEl3miiYHShJkkjTp3wvEoFJMLR5G0b76py1kRzvJoIZ3Z4e5tvPZk2hF4ZxOxMuvAOvqomXXwH58GeOdu-5BLOdaXlPXzq8jSYpNafvI9XT96xXVGGpuHRWd4B7nl9fWJZSm_tmal5wp32fK5r_5W-p0vG64KMDAXRueeGZPnqjT32yb3EtbWCwxyPy0DlWPk-l9MMrSfcwlHNpYhzvPxlQdYI7-2a9oCOv2lR_5vGyIbxYRW5KJfH-g9U4WZR6oSwKfCZydWdGPR3z1zfIKw3c_ZAhBWCJNO1SiPpYX5KS8bIe0pyIRnRfxt9MUsjDC9ceBompT8V7jtOWrreIH7iZQ7Pom5_ygab7y7gT0hy-RR1sqYhE5tN7TfxI49YaH-OoQs-T3ZTD2_dVB29t4peWYaWrPI20Ha_nZkJqrUQ5e4D8vrYIHdXo5n-0Z76euKaeV0PEQAlVTAiWYZ7QxFIYaT-NocC8eN6Uovi-rNf1WHB1TQvj8G34kJFSFN3VGJofJCb4og5oQWxsV1qPbhDggc1xbOglPjiqbXkFkrijEe6vtl4qKPruX0VXPkqEsiQjZOMQvNYoTKMTgh79Wxth-FJ6BRUR4siNhsiSJlw0evQrBpaOpy4eZNrtUvaHaX96QbrcnnMqDRG5hUJEkPbQON0P0BZXx9wL3f4GJ3zKD1tcGM3cWG4wJ36Uh0CDsDd4IIzdvK_bl4BtV7GTD4Up7mx3ZfbcZ800l5Oe6TTYlBjxRMj9cHN0Pqik_0Nlj1KOMoewhd_PuRTFnGnAYFVH_OZYV2WB1CfcuCN1ivntVYtUK8Rm0LJWrcWfh2_Fl60HD9IBAEjOqmuraNvoXTTZUtTm-kLWr8Ke38xxBcc3Ckk72ZXddRnkaawMeWeHiVOSghy1INwjmiuLOOijRHGgIG3CXq3ozOMha0UG4afDE4vdiUDYzEvJEOIbr_0dW2z1D04FJL9iXINLXdlwn5fHscVJ_0AqLKNryQvnOMlbjcMpopqCegM1kWQP_ROHX1sOUZj3_dFeiTnfrzyQgxDuJ513QyFoWzba3YnohCBVl833aYjgYxwgouQSJDHug5kmxq7yULNVHh4jsulQc3SBwmQ8OFRdKxeG0AM4a2V3ULRAVuaFTCCS75cdfeD4TlJxSMtai9ZmdE8ghzlypL8NmObqu1mP8bn2I679zdJcTYttBPXkoXPc2ybb717LWcb9z9gmdtgYMcbbGjF6Xai6-dsK-6fpom7lounn7ILHP3ltTXnQ0EYrXhYaFo2J9QaeNghOZic3TYSonv4yGLE8RzMG-CVHkoaM5OU9rIPKXaaCYl4gCw4DbZuPhyrlAH_eS_GDTmQCFM8ZPPM74dtoMcL8GGv9fdc2_2Zhx8snnVi7QMfQ"}</script>
+<script>
+function Engine() {
+  const E = {};
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  E.uid = () => Math.random().toString(36).slice(2, 10);
+  E.rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  E.TYPE_NAMES = { draw: 'Drawing', particle: 'Particles', image: 'Image', video: 'Video', sound: 'Sound' };
+
+  /* ---------- item helpers ---------- */
+  E.lifeOf = c => c.life > 0 ? c.life : 1000;
+  E.items = t => t.type === 'draw' ? t.strokes : t.clips;
+  E.itemStart = (type, it) => (type === 'draw' || type === 'particle') ? it.pts[0].t : it.start;
+  E.itemEnd = (type, it) => {
+    if (type === 'draw') return it.pts[it.pts.length - 1].t;
+    if (type === 'particle') return it.pts[it.pts.length - 1].t + E.lifeOf(it);
+    return it.start + it.dur;
+  };
+  E.duration = P => {
+    let d = 0;
+    for (const t of P.tracks) for (const it of E.items(t)) {
+      if (it.pts && !it.pts.length) continue;
+      d = Math.max(d, E.itemEnd(t.type, it));
+    }
+    return d;
+  };
+
+  /* ---------- serialisation ---------- */
+  const flat4 = pts => { const o = []; for (const p of pts) o.push(r1(p.x), r1(p.y), Math.round(p.t * 10) / 10, r2(p.p)); return o; };
+  const flat3 = pts => { const o = []; for (const p of pts) o.push(r1(p.x), r1(p.y), Math.round(p.t * 10) / 10); return o; };
+  const unflat = (d, n) => { const o = []; if (!d) return o; for (let i = 0; i < d.length; i += n) o.push(n === 4 ? { x: d[i], y: d[i + 1], t: d[i + 2], p: d[i + 3] } : { x: d[i], y: d[i + 1], t: d[i + 2] }); return o; };
+  E.encode = P => ({
+    v: 2, w: P.w, h: P.h, bg: P.bg, title: P.title || '',
+    tracks: P.tracks.map(t => {
+      const o = { type: t.type, name: t.name, hidden: !!t.hidden };
+      if (t.type === 'draw') o.strokes = t.strokes.filter(s => s.pts.length).map(s => ({ c: s.color, s: r2(s.size), e: s.erase ? 1 : 0, m: r2(s.smudge || 0), d: flat4(s.pts) }));
+      else if (t.type === 'particle') o.clips = t.clips.filter(c => c.pts.length).map(c => ({ sh: c.shape, c: c.color, s0: c.s0, s1: c.s1, rs: c.rot, lf: c.life, rt: c.rate, sp: c.spread, g: c.gravity, gl: c.glow ? 1 : 0, sd: c.seed, d: flat3(c.pts) }));
+      else o.clips = t.clips.map(c => { const k = Object.assign({}, c); delete k.id; return k; });
+      return o;
+    }),
+  });
+  E.decode = D => {
+    const P = { w: D.w || 1600, h: D.h || 900, bg: D.bg || '#ffffff', title: D.title || '', tracks: [] };
+    const tracks = D.tracks || [{ type: 'draw', name: 'Drawing', strokes: D.strokes || [] }];
+    for (const t of tracks) {
+      const T = { id: E.uid(), type: t.type, name: t.name || E.TYPE_NAMES[t.type] || 'Track', hidden: !!t.hidden };
+      if (t.type === 'draw') T.strokes = (t.strokes || []).map(s => ({ color: s.c, size: s.s, erase: !!s.e, smudge: s.m || 0, pts: unflat(s.d, 4) })).filter(s => s.pts.length);
+      else if (t.type === 'particle') T.clips = (t.clips || []).map(c => ({ id: E.uid(), shape: c.sh, color: c.c, s0: c.s0, s1: c.s1, rot: c.rs, life: c.lf, rate: c.rt, spread: c.sp, gravity: c.g, glow: !!c.gl, seed: c.sd, pts: unflat(c.d, 3) })).filter(c => c.pts.length);
+      else T.clips = (t.clips || []).map(c => Object.assign({}, c, { id: E.uid() }));
+      P.tracks.push(T);
+    }
+    if (!P.tracks.some(t => t.type === 'draw')) P.tracks.push({ id: E.uid(), type: 'draw', name: 'Drawing', strokes: [] });
+    return P;
+  };
+
+  /* ---------- stroke renderer (incremental, supports overlapping strokes) ---------- */
+  E.strokeRenderer = (ctx, getStrokes, onReset) => {
+    let next = 0, open = [], at = -Infinity;
+    const width = (s, p) => s.size * (0.2 + 0.8 * (p == null ? 1 : p));
+    function style(s) {
+      ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (s.erase) { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = ctx.fillStyle = '#000'; }
+      else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = ctx.fillStyle = s.color; }
+    }
+    function line(x0, y0, x1, y1, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    let carry = new WeakMap();
+    function grab(buf, px, py, sz, rp) {
+      if (buf.c.width < sz || buf.c.height < sz) { buf.c.width = Math.max(buf.c.width, sz); buf.c.height = Math.max(buf.c.height, sz); }
+      const x = buf.x;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      x.clearRect(0, 0, buf.c.width, buf.c.height);
+      try { x.drawImage(ctx.canvas, px - sz / 2, py - sz / 2, sz, sz, 0, 0, sz, sz); } catch (e) { }
+      x.globalCompositeOperation = 'destination-in';
+      const g = x.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, rp);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, sz, sz);
+      buf.sz = sz;
+    }
+    function carrier(s) {
+      let st = carry.get(s);
+      if (!st) {
+        const mk = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d'), sz: 0 }; };
+        st = { a: mk(), b: mk(), has: false };
+        carry.set(s, st);
+      }
+      return st;
+    }
+    function px(x, y) { const M = ctx.getTransform(); return [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f, Math.hypot(M.a, M.b)]; }
+    /* smudge eraser step: mix what is under the brush into the carried paint, erase by (1 - smudge), lay the carried paint down by smudge */
+    function smudgeStep(s, bx, by, r, m) {
+      const [dx, dy, sc] = px(bx, by);
+      const rp = Math.max(1, r * sc), sz = Math.ceil(rp * 2) + 2;
+      const st = carrier(s);
+      grab(st.b, dx, dy, sz, rp);
+      if (!st.has || st.a.sz !== sz) { const t = st.a; st.a = st.b; st.b = t; st.has = true; }
+      else {
+        const k = Math.max(0.06, 1 - m), x = st.a.x;
+        x.globalCompositeOperation = 'destination-out'; x.globalAlpha = k; x.fillRect(0, 0, sz, sz);
+        x.globalCompositeOperation = 'source-over'; x.globalAlpha = k; x.drawImage(st.b.c, 0, 0, sz, sz, 0, 0, sz, sz);
+        x.globalAlpha = 1;
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (m < 1) {
+        ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1 - m;
+        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(dx, dy, rp, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = m;
+      ctx.drawImage(st.a.c, 0, 0, sz, sz, dx - sz / 2, dy - sz / 2, sz, sz);
+      ctx.restore();
+    }
+    function first(s, a) {
+      if (s.erase && s.smudge > 0) {
+        const [dx, dy, sc] = px(a.x, a.y), rp = Math.max(1, width(s, a.p) / 2 * sc), st = carrier(s);
+        grab(st.a, dx, dy, Math.ceil(rp * 2) + 2, rp); st.has = true;
+        return;
+      }
+      ctx.beginPath(); ctx.arc(a.x, a.y, width(s, a.p) / 2, 0, Math.PI * 2); ctx.fill();
+    }
+    function seg(s, a, b) {
+      const w = (width(s, a.p) + width(s, b.p)) / 2;
+      if (s.erase && s.smudge > 0) {
+        const d = Math.hypot(b.x - a.x, b.y - a.y), r = w / 2, step = Math.max(1, r * 0.3), n = Math.max(1, Math.ceil(d / step));
+        for (let i = 1; i <= n; i++) { const k = i / n, qx = a.x + (b.x - a.x) * k, qy = a.y + (b.y - a.y) * k; smudgeStep(s, qx, qy, r, s.smudge); }
+        style(s);
+        return;
+      }
+      line(a.x, a.y, b.x, b.y, w);
+    }
+    function reset() { onReset && onReset(); next = 0; open = []; at = -Infinity; carry = new WeakMap(); }
+    function drawTo(T) {
+      if (T < at) reset();
+      const S = getStrokes();
+      while (next < S.length) {
+        const s = S[next];
+        if (!s.pts.length) { next++; continue; }
+        if (s.pts[0].t > T) break;
+        open.push({ s, pi: 0 }); next++;
+      }
+      for (const o of open) {
+        const s = o.s, P = s.pts;
+        style(s);
+        if (o.pi === 0) { first(s, P[0]); o.pi = 1; }
+        while (o.pi < P.length && P[o.pi].t <= T) { seg(s, P[o.pi - 1], P[o.pi]); o.pi++; }
+      }
+      if (open.length) open = open.filter(o => o.pi < o.s.pts.length);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      at = T;
+    }
+    return { reset, drawTo, style, first, seg };
+  };
+
+  /* ---------- particles ---------- */
+  E.SHAPES = ['star', 'sparkle', 'snow', 'circle', 'heart', 'square', 'triangle', 'ring'];
+  E.shape = (ctx, sh, x, y, s, rot) => {
+    const r = s / 2;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+    switch (sh) {
+      case 'circle': ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); break;
+      case 'square': ctx.fillRect(-r, -r, s, s); break;
+      case 'triangle': ctx.moveTo(0, -r); ctx.lineTo(r * 0.87, r * 0.5); ctx.lineTo(-r * 0.87, r * 0.5); ctx.closePath(); ctx.fill(); break;
+      case 'ring': ctx.lineWidth = Math.max(1, r * 0.28); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke(); break;
+      case 'sparkle': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.22 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); break;
+      case 'heart': ctx.moveTo(0, r * 0.85); ctx.bezierCurveTo(-r * 1.3, -r * 0.1, -r * 0.55, -r * 1.05, 0, -r * 0.4); ctx.bezierCurveTo(r * 0.55, -r * 1.05, r * 1.3, -r * 0.1, 0, r * 0.85); ctx.fill(); break;
+      case 'snow':
+        ctx.lineWidth = Math.max(1, r * 0.16); ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3, c = Math.cos(a), si = Math.sin(a), bx = c * r * 0.55, by = si * r * 0.55;
+          ctx.moveTo(0, 0); ctx.lineTo(c * r, si * r);
+          ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a + 0.7) * r * 0.32, by + Math.sin(a + 0.7) * r * 0.32);
+          ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a - 0.7) * r * 0.32, by + Math.sin(a - 0.7) * r * 0.32);
+        }
+        ctx.stroke(); break;
+      default: for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  };
+  const spawnCache = new WeakMap();
+  E.spawns = c => {
+    const P = c.pts;
+    const sig = P.length + '|' + P[0].t + '|' + P[P.length - 1].t + '|' + c.rate + '|' + c.spread + '|' + c.seed + '|' + P[P.length - 1].x;
+    const hit = spawnCache.get(c);
+    if (hit && hit.sig === sig) return hit.list;
+    const list = [], R = E.rng((c.seed || 1) * 9973), spacing = Math.max(1.5, 100 / Math.max(0.5, c.rate || 10));
+    const push = (x, y, t) => {
+      if (list.length > 6000) return;
+      const ang = R() * Math.PI * 2, sp = (c.spread || 0) * (0.25 + 0.75 * R());
+      list.push({ x, y, t, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r0: R() * Math.PI * 2, j: 0.7 + 0.6 * R(), dir: R() < 0.5 ? -1 : 1 });
+    };
+    push(P[0].x, P[0].y, P[0].t);
+    let carry = 0;
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i], d = Math.hypot(b.x - a.x, b.y - a.y);
+      let off = spacing - carry;
+      while (off <= d) { const k = d ? off / d : 0; push(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.t + (b.t - a.t) * k); off += spacing; }
+      carry = d - (off - spacing);
+    }
+    spawnCache.set(c, { sig, list });
+    return list;
+  };
+  E.drawParticles = (ctx, clips, T) => {
+    for (const c of clips) {
+      if (!c.pts.length || c.pts[0].t > T) continue;
+      const life = c.life > 0 ? c.life : 0;
+      if (life && T > c.pts[c.pts.length - 1].t + life) continue;
+      ctx.globalCompositeOperation = c.glow ? 'lighter' : 'source-over';
+      ctx.fillStyle = ctx.strokeStyle = c.color;
+      for (const p of E.spawns(c)) {
+        if (p.t > T) break;
+        const age = T - p.t;
+        if (life && age >= life) continue;
+        const as = age / 1000, mt = life ? as : Math.min(as, 1.2);
+        const x = p.x + p.vx * mt, y = p.y + p.vy * mt + 0.5 * (c.gravity || 0) * mt * mt;
+        const k = life ? age / life : Math.min(1, age / 700);
+        const size = (c.s0 + (c.s1 - c.s0) * k) * p.j;
+        if (size < 0.3) continue;
+        let a = Math.min(1, age / 60);
+        if (life && k > 0.65) a *= (1 - k) / 0.35;
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        E.shape(ctx, c.shape, x, y, size, p.r0 + p.dir * (c.rot || 0) * Math.PI / 180 * as);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  };
+
+  /* ---------- media ---------- */
+  E.clipAlpha = (c, T) => {
+    const l = T - c.start;
+    if (l < 0 || l > c.dur) return 0;
+    let a = c.opacity == null ? 1 : c.opacity;
+    if (c.fadeIn > 0 && l < c.fadeIn) a *= l / c.fadeIn;
+    if (c.fadeOut > 0 && c.dur - l < c.fadeOut) a *= (c.dur - l) / c.fadeOut;
+    return a;
+  };
+  E.drawVisual = (ctx, clips, T, getEl) => {
+    for (const c of clips) {
+      const a = E.clipAlpha(c, T);
+      if (a <= 0) continue;
+      const el = getEl(c);
+      if (!el) continue;
+      const ok = el.tagName === 'VIDEO' ? el.readyState >= 2 : (el.complete && el.naturalWidth > 0);
+      if (!ok) continue;
+      ctx.globalAlpha = a;
+      try { ctx.drawImage(el, c.x, c.y, c.w, c.h); } catch (e) { }
+    }
+    ctx.globalAlpha = 1;
+  };
+  E.syncEl = (el, c, T, playing, speed, vol) => {
+    const l = (T - c.start) / 1000;
+    const active = l >= 0 && l * 1000 < c.dur;
+    if (!active) { if (!el.paused) el.pause(); return false; }
+    if (el.readyState < 1) return true;
+    const want = (c.offset || 0) + l;
+    try { if (el.playbackRate !== speed) el.playbackRate = speed; } catch (e) { }
+    el.volume = Math.max(0, Math.min(1, vol));
+    if (playing) {
+      if (Math.abs(el.currentTime - want) > 0.35) el.currentTime = want;
+      if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { }); }
+    } else {
+      if (!el.paused) el.pause();
+      if (Math.abs(el.currentTime - want) > 0.04 && !el.seeking) el.currentTime = want;
+    }
+    return true;
+  };
+  E.needsGesture = P => P.tracks.some(t => !t.hidden && ((t.type === 'sound' && t.clips.length) || (t.type === 'video' && t.clips.some(c => !c.muted))));
+  return E;
+}
+function CardCrypto() {
+  const C = {}, te = new TextEncoder(), td = new TextDecoder();
+  C.b64u = buf => {
+    const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  C.unb64u = str => {
+    const s = str.replace(/-/g, '+').replace(/_/g, '/'), p = s + '==='.slice((s.length + 3) % 4);
+    const bin = atob(p), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const pipe = async (data, Stream, mode) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new Stream(mode))).arrayBuffer());
+  C.encrypt = async (keyBytes, text) => {
+    const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['encrypt']);
+    let data = te.encode(text), z = 0;
+    if (typeof CompressionStream !== 'undefined') { data = await pipe(data, CompressionStream, 'deflate-raw'); z = 1; }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+    return { v: 1, alg: 'A' + keyBytes.length * 8 + 'GCM', z, iv: C.b64u(iv), ct: C.b64u(ct) };
+  };
+  C.decrypt = async (keyBytes, o) => {
+    const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+    let data = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: C.unb64u(o.iv) }, key, C.unb64u(o.ct)));
+    if (o.z) data = await pipe(data, DecompressionStream, 'deflate-raw');
+    return td.decode(data);
+  };
+  C.keyFromLocation = () => { const m = (location.hash + '&' + location.search).match(/key=([A-Za-z0-9_-]{16,64})/); return m ? m[1] : null; };
+  C.keyFromText = s => { s = String(s || '').trim(); const m = s.match(/key=([A-Za-z0-9_-]{16,64})/); if (m) return m[1]; return /^[A-Za-z0-9_-]{16,64}$/.test(s) ? s : null; };
+  return C;
+}
+function playerMain(D) {
+  const E = Engine();
+  D = D || JSON.parse(document.getElementById('card-data').textContent);
+  const P = E.decode(D.project || D);
+  const O = Object.assign({ speed: 1, lead: 0.4, loop: false, hold: 2, controls: true }, D.opts || {});
+  const wrap = document.getElementById('wrap'), ui = document.getElementById('ui');
+  document.documentElement.style.background = document.body.style.background = wrap.style.background = P.bg;
+  const btn = document.getElementById('replay'), startEl = document.getElementById('start');
+  if (O.controls === false) btn.remove();
+  let scale = 1, dpr = 1;
+  const prep = ctx => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  };
+  const els = new Map();
+  const getEl = (c, type) => {
+    let e = els.get(c);
+    if (!e) {
+      if (type === 'image') { e = new Image(); e.decoding = 'async'; e.src = c.src; }
+      else {
+        e = document.createElement(type === 'video' ? 'video' : 'audio');
+        e.preload = 'auto'; e.src = c.src;
+        if (type === 'video') { e.muted = !!c.muted; e.playsInline = true; e.setAttribute('playsinline', ''); }
+      }
+      els.set(c, e);
+    }
+    return e;
+  };
+  const layers = [];
+  for (const t of P.tracks.slice().reverse()) {
+    if (t.hidden) continue;
+    const L = { t };
+    if (t.type !== 'sound') {
+      L.cv = document.createElement('canvas'); L.ctx = L.cv.getContext('2d');
+      wrap.insertBefore(L.cv, ui);
+      if (t.type === 'draw') L.r = E.strokeRenderer(L.ctx, () => t.strokes, () => prep(L.ctx));
+    }
+    if (t.type === 'image' || t.type === 'video' || t.type === 'sound') t.clips.forEach(c => getEl(c, t.type));
+    layers.push(L);
+  }
+  const dur = E.duration(P);
+  const speed = O.speed || 1, lead = (O.lead || 0) * 1000 * speed;
+  let t = -lead, paused = false, last = null, endAt = null, started = false;
+
+  function render(playing) {
+    for (const L of layers) {
+      const tr = L.t;
+      if (tr.type === 'draw') L.r.drawTo(t);
+      else if (tr.type === 'particle') { prep(L.ctx); E.drawParticles(L.ctx, tr.clips, t); }
+      else if (tr.type === 'image' || tr.type === 'video') {
+        if (tr.type === 'video') tr.clips.forEach(c => E.syncEl(getEl(c, 'video'), c, t, playing, speed, c.muted ? 0 : (c.volume == null ? 1 : c.volume)));
+        prep(L.ctx); E.drawVisual(L.ctx, tr.clips, t, c => getEl(c, tr.type));
+      } else if (tr.type === 'sound') {
+        tr.clips.forEach(c => E.syncEl(getEl(c, 'sound'), c, t, playing, speed, (c.volume == null ? 1 : c.volume) * E.clipAlpha(Object.assign({}, c, { opacity: 1 }), t)));
+      }
+    }
+  }
+  function fit() {
+    scale = Math.min(innerWidth / P.w, innerHeight / P.h);
+    dpr = window.devicePixelRatio || 1;
+    const cw = P.w * scale, ch = P.h * scale;
+    wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
+    for (const L of layers) if (L.cv) {
+      L.cv.width = Math.round(cw * dpr); L.cv.height = Math.round(ch * dpr);
+      if (L.r) L.r.reset();
+    }
+    render(started && !paused && endAt === null);
+  }
+  function restart() {
+    t = -lead; endAt = null; paused = false;
+    for (const L of layers) if (L.r) L.r.reset();
+    wrap.classList.remove('done', 'paused');
+  }
+  function toggle() {
+    if (!started) return;
+    if (endAt !== null) { restart(); return; }
+    paused = !paused; wrap.classList.toggle('paused', paused);
+    if (paused) render(false);
+  }
+  function frame(now) {
+    if (last === null) last = now;
+    const dt = Math.min(100, now - last); last = now;
+    if (started && !paused) {
+      if (endAt === null) {
+        t += dt * speed;
+        if (t >= dur) { t = dur; endAt = now; wrap.classList.add('done'); render(false); }
+        else render(true);
+      } else if (O.loop && now - endAt >= (O.hold || 0) * 1000) restart();
+    } else if (layers.some(L => L.t.type === 'video')) render(false);
+    requestAnimationFrame(frame);
+  }
+  function start() { started = true; startEl.classList.add('gone'); restart(); last = null; }
+  if (btn) btn.addEventListener('click', e => { e.stopPropagation(); restart(); });
+  wrap.addEventListener('click', toggle);
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!started) start(); else toggle(); } });
+  addEventListener('resize', fit);
+  if (E.needsGesture(P)) {
+    startEl.classList.remove('gone');
+    t = dur;
+    startEl.addEventListener('click', e => { e.stopPropagation(); start(); });
+  } else started = true;
+  fit();
+  requestAnimationFrame(frame);
+}
+async function cardBoot() {
+  const plain = document.getElementById('card-data');
+  if (plain) { playerMain(JSON.parse(plain.textContent)); return; }
+  const encEl = document.getElementById('card-enc');
+  const enc = JSON.parse(encEl.textContent), C = CardCrypto();
+  const lock = document.getElementById('lock'), form = document.getElementById('lockForm'), inp = document.getElementById('lockKey'), msg = document.getElementById('lockMsg');
+  const tryKey = async k => {
+    try {
+      const D = JSON.parse(await C.decrypt(C.unb64u(k), enc));
+      lock.remove(); encEl.remove();
+      if (D.project && D.project.title) document.title = D.project.title;
+      playerMain(D);
+      return true;
+    } catch (e) { return false; }
+  };
+  if (!(window.crypto && crypto.subtle)) { lock.classList.add('show'); msg.textContent = 'This browser cannot open encrypted cards. Try an up-to-date Chrome, Edge, Firefox or Safari.'; return; }
+  const k = C.keyFromLocation();
+  if (k && await tryKey(k)) return;
+  lock.classList.add('show');
+  msg.textContent = k ? 'The key in this link does not open the card. Check that the whole link was copied.' : 'This card is private. Open it with the full link you were sent, including the part after #key=, or paste that link here.';
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const key = C.keyFromText(inp.value);
+    if (!key) { msg.textContent = 'That does not look like a card link or key.'; return; }
+    msg.textContent = 'Opening…';
+    if (await tryKey(key)) history.replaceState(null, '', location.pathname + '#key=' + key);
+    else msg.textContent = 'That key does not open this card.';
+  });
+}
+cardBoot();
+</script>
+</body>
+</html>
