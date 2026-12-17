@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "kdf": "PBKDF2-SHA256",
+  "iter": 600000,
+  "salt": "RY3oS88VgwcN_MvVDzT9lg",
+  "check": {
+    "v": 1,
+    "alg": "A256GCM",
+    "z": 1,
+    "iv": "CkYDDeuBs4nIr3vd",
+    "ct": "sXsbHcuSRMEyb-4ie1mOkDtFSJr2PrG771JcNJGnZQ"
+  }
+}
